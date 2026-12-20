@@ -1,22 +1,12 @@
-# Robot descriptions: URDF, the Project 3 input format
+# Robot descriptions: URDF, input format
 
-A Project 3 robot description is the text of a real, flat URDF file: an XML document whose
-root element is `<robot>`. It reaches student code as one JSON string, the value of the
+A robot description is the text of a real, flat URDF file: an XML document whose
+root element is `<robot>`. It reaches the code as one JSON string, the value of the
 `robot_description` parameter, set with `/param_server/set_param` and read by
-`robot_state_publisher` with `/param_server/get_param` (`spec/FK_API.md`). Students parse the
-XML themselves. Each starter ships a course-supplied XML parser as vendored source, which a
-student MAY use or replace (see the starter READMEs). XML plumbing is not the learning objective;
-interpreting URDF is.
+`robot_state_publisher` with `/param_server/get_param` (`spec/FK_API.md`).
 
-A description is the URDF exactly as a robot ships it, unmodified. Real robot URDFs, such as
-the PR2's, are valid descriptions, so the real-world XML variation listed below is required,
-not optional.
+A description is the URDF exactly as a robot ships it, unmodified. Real robot URDFs, such as the PR2's, are valid descriptions, so the real-world XML variation listed below is required, not optional.
 
-The rules here follow the course's reference parser (the lecture code). Where that parser's
-behavior on an input has no sensible meaning (duplicate names, a zero axis, `nan`), the input
-is UNSPECIFIED: you may do anything except crash or hang.
-
-Keywords MUST, MUST NOT, MAY, UNSPECIFIED, and OUT OF SCOPE are used as in the Project 2 specs.
 
 ## Example
 
@@ -69,16 +59,10 @@ UNSPECIFIED: a `<joint>` with more than one `<parent>`, `<child>`, `<origin>`, `
 
 ### Numbers
 
-`xyz`, `rpy`, `axis xyz`, and the vector attributes of visual geometry each hold exactly three
-numbers, separated by XML whitespace (space, tab, CR, LF) of any length, with optional leading
-and trailing whitespace. A present attribute with any other count (`"1 2"`, `"1 2 3 4"`, `""`,
-`"0,0,1"`) MUST be rejected.
+`xyz`, `rpy`, `axis xyz`, and the vector attributes of visual geometry each hold exactly three numbers, separated by XML whitespace (space, tab, CR, LF) of any length, with optional leading and trailing whitespace. A present attribute with any other count (`"1 2"`, `"1 2 3 4"`, `""`, `"0,0,1"`) MUST be rejected.
 
 A number MUST be accepted if it is a finite decimal literal matching
-`[+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+)([eE][+-]?[0-9]+)?`, for example `1`, `-0.5`, `.25`, `3.`,
-`+1`, `1.5e-1`, `-2E+0`. A literal that underflows (`1e-400`) is `0`. A token that is plainly not
-a number (`two`, `x`, `1_000`, `0,5`) MUST be rejected. UNSPECIFIED: hexadecimal floats,
-`nan`, `inf`, `infinity`, and literals that overflow (`1e999`).
+`[+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+)([eE][+-]?[0-9]+)?`, for example `1`, `-0.5`, `.25`, `3.`, `+1`, `1.5e-1`, `-2E+0`. A literal that underflows (`1e-400`) is `0`. A token that is plainly not a number (`two`, `x`, `1_000`, `0,5`) MUST be rejected. UNSPECIFIED: hexadecimal floats, `nan`, `inf`, `infinity`, and literals that overflow (`1e999`).
 
 ### Visual geometry
 
@@ -93,10 +77,6 @@ with one of these shapes, or the description MUST be rejected:
 | `<sphere radius="r"/>` | `radius`, a number |
 | `<mesh filename="..." scale="x y z"/>` | `filename`; `scale` is optional, three numbers if present |
 
-A `<visual>` MAY carry an `<origin>` (same rules as a joint's) and a `<material>` (ignored by
-the graded runtime). Any other shape (for example `<capsule>`) or an empty `<geometry>` MUST be
-rejected. Visual geometry never changes `/tf` or `/xform_world`; it exists so a viewer, such as the
-one you build for your portfolio, can draw the robot. `<collision>` and `<inertial>` are ignored in Project 3.
 
 ### XML features a description MAY use (and a conforming runtime MUST accept)
 
@@ -128,7 +108,7 @@ OUT OF SCOPE.
 A description MAY be large. Real robots ship URDFs of 100 KB and more (PR2 is 103,573
 bytes). A runtime MUST accept a description whose `set_param` request line, and the
 `get_param` reply that carries it back, are up to 1 MiB each, which is well inside the 4 MiB
-line limit of `spec/ROSBRIDGE_PROTOCOL.md`. This includes the student's own gateway and every
+line limit of `spec/ROSBRIDGE_PROTOCOL.md`. This includes the gateway and every
 node-to-node connection.
 
 ## Kinematic semantics (URDF conventions, restated)
@@ -177,7 +157,7 @@ any of the following holds:
 9. A link's first `<visual>` is invalid (see "Visual geometry").
 
 UNSPECIFIED, because they have no well-defined FK (the lecture code accepts most of them and the
-course references reject them; your runtime MUST NOT crash or hang on them): duplicate link or
+course references reject them; runtime MUST NOT crash or hang on them): duplicate link or
 joint names; a joint whose parent equals its child; a link that is the child of two joints; a
 cycle (reachable from the root or not) when exactly one root exists; a zero-length or non-finite
 axis on a `revolute`, `continuous` or `prismatic` joint; non-finite numbers. A `fixed` joint's

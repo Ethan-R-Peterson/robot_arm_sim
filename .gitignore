@@ -8,3 +8,6 @@ __pycache__/
 # Ignore docs + tests
 /docs/
 /tests/
+
+# Files
+spec/FK_API.md

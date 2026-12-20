@@ -2,7 +2,7 @@
 
 Version: 1.0
 
-This is the authoritative black-box grading protocol. It intentionally uses
+This is the authoritative black-box protocol. It intentionally uses
 raw TCP rather than WebSockets and has no ROS installation dependency.
 
 ## Transport and framing
@@ -18,7 +18,7 @@ malformed JSON line may be rejected or close the offending connection, but
 must not terminate the gateway or unrelated connections. Implementations may
 reject a line larger than 4 MiB.
 
-Normal Project 1 inputs use non-empty topic and service names beginning with
+Normal inputs use non-empty topic and service names beginning with
 `/`; malformed or degenerate-name behavior is unspecified. Type names are
 informational strings. IDs are opaque JSON values, unique
 among a client's outstanding operations, and are echoed without rewriting.
@@ -125,7 +125,7 @@ Required: `op`, `service`, `id`, `args`.
 ```
 
 At the generic transport layer `args` is any JSON value. Named argument
-objects are canonical; Project 1 APIs define their own accepted forms. A
+objects are canonical; APIs define their own accepted forms. A
 provided external service receives a forwarded call with the same shape but
 with a gateway-generated provider-side ID. It responds with:
 
@@ -154,7 +154,7 @@ ID:
 }
 ```
 
-Project 1-owned services use object `values`, Boolean `result`, and string
+Services use object `values`, Boolean `result`, and string
 `status`; the generic gateway need not type-check arbitrary external provider
 responses. A missing provider, timeout, or provider disconnect fails cleanly
 with the original ID and `result:false`. Calls are correlated by both
@@ -186,4 +186,4 @@ to the offending connection and do not crash the gateway.
 Closing an external connection withdraws all publishers, subscribers, and
 services owned by it. Delivery is best-effort and non-persistent. Different
 clients may send and receive concurrently; one slow client must not prevent
-unrelated clients from making progress within grader deadlines.
+unrelated clients from making progress.
