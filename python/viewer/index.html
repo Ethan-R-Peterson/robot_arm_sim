@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Robot choreography studio</title><link rel="stylesheet" href="/style.css"></head>
+<body><header><strong>Robot choreography studio</strong><span id="connection">Connecting…</span><span id="state">No choreography</span></header>
+<main><section id="scene"><canvas id="canvas"></canvas><div class="scene-tools"><button id="fit">Fit robot</button><label><input id="labels" type="checkbox"> Link names</label><label><input id="axes" type="checkbox"> Link axes</label><label><input id="skeleton" type="checkbox" checked> Skeleton</label><button id="present">Presentation</button><button id="record">Record video</button></div><div class="hint">Drag to orbit · Shift-drag to pan · Scroll to zoom · Z is up</div></section>
+<aside><h2>1 · Load a robot</h2><label class="file">Choose URDF <input id="robot-file" type="file" accept=".urdf,.xml"></label><p id="model-info">Load examples/rx200.urdf for the RX200.</p>
+<h2>2 · Choreography</h2><p>Choose JSON loads a draft. Click Run editor to replace the running choreography; refreshing the page keeps it running. The supplied RX200 wave takes its transitions automatically when the arm reaches each pose. Take transition changes the target immediately, even while the arm is moving. For the physical RX200, start <code>make arm</code> in both <code>p3_fk/starter/python</code> and <code>rx200_driver</code>; the viewer connection alone does not drive the USB arm.</p><p id="hardware-status">Checking hardware driver…</p><label class="file">Choose JSON <input id="logic-file" type="file" accept=".json"></label>
+<div class="row"><button id="deploy">Run editor</button><button id="pause">Pause</button><button id="resume">Resume</button></div>
+<div class="row"><select id="transitions" aria-label="Manual transition"></select><button id="fire">Take transition</button></div>
+<textarea id="editor" spellcheck="false" aria-label="Choreography JSON">{"initial_state":"home","states":[]}</textarea>
+<div class="row"><button id="download">Download JSON</button><button id="read-logic">Read running table</button></div>
+<div class="row"><input id="identifier" value="my_dance" aria-label="Saved choreography name"><button id="save">Save draft</button></div>
+<div class="row"><select id="saved" aria-label="Saved choreographies"></select><button id="refresh">Refresh</button><button id="load-saved">Load draft</button></div>
+<h2>3 · Pose joints</h2><p>These controls send /joint_trajectory setpoints. They drive the simulator in demo mode and the USB arm when the hardware driver is ready. The RX200 rosbridge panel below sends separate manual commands.</p><button id="reset">Reset to middle</button><div id="joints"></div>
+<div class="row"><input id="pose-name" value="new_pose" aria-label="New state name"><button id="capture">Add pose to editor</button></div>
+<h2>World pose</h2><div class="row" id="world-controls"><label>X<input id="gx" type="number" value="0" step="0.1"></label><label>Y<input id="gy" type="number" value="0" step="0.1"></label><label>Z<input id="gz" type="number" value="0" step="0.1"></label><label>Yaw<input id="yaw" type="number" value="0" step="0.1"></label></div><button id="world">Apply world pose</button>
+<h2>Remote robot endpoint</h2><p>Use one remote interface at a time. MBot Bridge normally uses port 5005; rosbridge normally uses port 9090.</p>
+<div class="row"><input id="mbot-host" value="mbot.local" aria-label="Remote robot IP address or domain"><input id="mbot-port" type="number" min="1" max="65535" value="5005" aria-label="Remote robot service port"></div>
+<label for="robot-interface">Interface</label><select id="robot-interface"><option value="mbot">MBot Bridge</option><option value="rx200">RX200 rosbridge</option></select>
+<section id="mbot-panel">
+<h2>MBot Bridge navigation</h2><p>Click a free map cell, plan, then explicitly send the SLAM-frame path.</p>
+<button id="mbot-load">Load MBot map + pose</button><p id="mbot-pose">No MBot pose loaded.</p>
+<canvas id="mbot-map" aria-label="MBot occupancy map. Click a free cell to set the goal."></canvas>
+<div class="row"><label>Goal X (m)<input id="mbot-x" type="number" step="0.05" value="0"></label><label>Goal Y (m)<input id="mbot-y" type="number" step="0.05" value="0"></label></div>
+<div class="row"><button id="mbot-plan" disabled>Plan path</button><button id="mbot-send" disabled>Send path</button><button id="mbot-stop">Stop</button></div>
+</section>
+<section id="rx200-panel" hidden>
+<h2>RX200 rosbridge</h2><p>Connect to /rx200/joint_states. Targets are sent only when you click the command button; the gripper is not commanded.</p>
+<div class="row"><button id="rx200-connect">Connect</button><button id="rx200-disconnect">Disconnect</button></div>
+<p id="rx200-status">Not connected.</p>
+<p id="rx200-feedback">Live arm feedback will appear here after connecting.</p>
+<div id="rx200-targets">
+<label>Waist (rad)<input id="rx200-waist" type="number" min="-3.141583" max="3.141583" step="0.01" value="0" disabled></label>
+<label>Shoulder (rad)<input id="rx200-shoulder" type="number" min="-1.884956" max="1.972223" step="0.01" value="0" disabled></label>
+<label>Elbow (rad)<input id="rx200-elbow" type="number" min="-1.884956" max="1.623157" step="0.01" value="0" disabled></label>
+<label>Wrist angle (rad)<input id="rx200-wrist_angle" type="number" min="-1.745330" max="2.146755" step="0.01" value="0" disabled></label>
+<label>Wrist rotate (rad)<input id="rx200-wrist_rotate" type="number" min="-3.141583" max="3.141583" step="0.01" value="0" disabled></label>
+</div>
+<button id="rx200-send" disabled>Send arm target</button>
+</section>
+<p id="message" role="status">Ready.</p><p class="small">Primitive visuals are drawn from the URDF. Missing meshes appear as a skeleton. Joint angles and yaw use radians; distances use metres.</p></aside></main><script src="/viewer.js"></script></body></html>
