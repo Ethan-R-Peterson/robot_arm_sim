@@ -97,7 +97,7 @@ expected), and frame names are link names, except `global_frame`.
 within `1e-4` rad of it, measured as the geodesic angle between rotation matrices, so accuracy
 is independent of representation and quaternion sign.
 
-> **Line size (checkpoint and final): every hop MUST carry lines of at least 1 MiB.** A URDF
+> **Line size every hop MUST carry lines of at least 1 MiB.** A URDF
 > travels as one JSON string: inside the `set_param` request line, and again inside the
 > `get_param` reply that `robot_state_publisher` reads. Real robots are big: the PR2's request
 > line is about 110 KiB, and a description can come close to the 1 MiB bound. The
